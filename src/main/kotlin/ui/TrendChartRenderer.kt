@@ -79,9 +79,14 @@ object TrendChartRenderer {
             canvas.drawString(xLabels[i], x - 10f, plot.bottom + 20f, AppFonts.bold(11f), mutedPaint)
         }
 
-        val linePaint = Paint().apply {
+        val solidLinePaint = Paint().apply {
             strokeWidth = 2.5f
             isAntiAlias = true
+        }
+        val dashedLinePaint = Paint().apply {
+            strokeWidth = 2.0f
+            isAntiAlias = true
+            pathEffect = PathEffect.makeDash(floatArrayOf(6f, 6f), 0f)
         }
         val dotPaint = Paint().apply { isAntiAlias = true }
 
@@ -89,22 +94,20 @@ object TrendChartRenderer {
         var closestDist = 18f
 
         for (s in seriesList) {
-            linePaint.color = s.color
+            solidLinePaint.color = s.color
+            dashedLinePaint.color = s.color
             dotPaint.color = s.color
             var prevX: Float? = null
             var prevY: Float? = null
+            var prevIdx: Int? = null
 
             for (i in s.points.indices) {
-                val pt = s.points[i]
-                if (pt == null) {
-                    prevX = null
-                    prevY = null
-                    continue
-                }
+                val pt = s.points[i] ?: continue
                 val x = if (count > 1) plot.left + i * stepX else plot.left + plot.width / 2f
                 val y = plot.bottom - ((pt.value / maxVal).toFloat() * plot.height)
 
-                if (prevX != null && prevY != null) {
+                if (prevX != null && prevY != null && prevIdx != null) {
+                    val linePaint = if (i - prevIdx == 1) solidLinePaint else dashedLinePaint
                     canvas.drawLine(prevX, prevY, x, y, linePaint)
                 }
                 canvas.drawCircle(x, y, 4.5f, dotPaint)
@@ -117,6 +120,7 @@ object TrendChartRenderer {
 
                 prevX = x
                 prevY = y
+                prevIdx = i
             }
         }
 

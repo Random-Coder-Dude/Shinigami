@@ -92,9 +92,19 @@ object SubsystemScorers {
                 }
                 val rInt = if (den > 1e-6) max(0.0, -1000.0 * (num / den)) else 0.0
                 val vMin = samples.minOf { it.vBus }
-                val brownouts = samples.count { it.vBus < 6.8 }
 
-                val score = rInt + 15.0 * max(0.0, 10.5 - vMin) + 25.0 * brownouts
+                // Count rising-edge brownout events (< 6.8V) instead of every 50ms sample
+                var brownouts = 0
+                var inBrownout = false
+                for (s in samples) {
+                    val below = s.vBus < 6.8
+                    if (below && !inBrownout) brownouts++
+                    inBrownout = below
+                }
+
+                // Ignore brownout dips in the sag penalty since brownouts have their own +25 event penalty
+                val effectiveSagV = if (brownouts > 0) 9.5 else vMin
+                val score = rInt + 12.0 * max(0.0, 9.5 - effectiveSagV) + 25.0 * brownouts
                 BatteryMatchMetrics(log.matchId, rInt, vMin, brownouts, score)
             }
 
@@ -105,7 +115,7 @@ object SubsystemScorers {
                 val bMean = history.map { it.score }.average()
                 val bEff = 0.7 * bLatest + 0.3 * bMean
                 val totalBrownouts = history.sumOf { it.brownoutCount }
-                val baseP = clamp(4.0 * (bEff - 12.0), 0.0, 100.0)
+                val baseP = clamp(4.5 * (bEff - 16.0), 0.0, 100.0)
                 val withBrownout = if (totalBrownouts > 0) max(85.0, baseP) else baseP
                 val recencyBoost = if (history.last().match == latestMatch) 5.0 else 0.0
                 clamp(withBrownout + recencyBoost, 0.0, 100.0)
