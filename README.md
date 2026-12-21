@@ -8,7 +8,7 @@ Part of the **Yokai Suite** (companion to **Nurikabe**), **Shinigami** ingests a
 
 ## Features
 
-* **Motor Curve-Drift Detection ($S_m$):** Fits a 3D ridge-regularized Ordinary Least Squares surface $I(V, \omega) = \alpha V + \beta \omega + \gamma \operatorname{sgn}(\omega)$ to healthy baseline logs and computes normalized $L^2$ surface drift ($\%$) and thermal climb rates per match.
+* **Motor Curve-Drift Detection ($S_m$):** Fits a 3D ridge-regularized Ordinary Least Squares surface $I(V, \omega) = \alpha V + \beta \omega + \gamma \text{sgn}(\omega)$ to healthy baseline logs and computes normalized $L^2$ surface drift (%) and thermal climb rates per match.
 * **Named Battery Degradation Tracking ($B_m$):** Groups match logs by pre-match battery ID (published via `BatterySelector`), fits internal resistance $R_{\text{int}}$ ($\text{m}\Omega$) from bus voltage sag, and tracks minimum voltage $V_{\min}$ and roboRIO brownouts ($V_{\text{bus}} < 6.8\text{ V}$).
 * **SystemCore CAN Bus Health ($C_m$):** Monitors mean and peak bus utilization across `rio` and SystemCore CAN interfaces (`can0`–`can3`).
 * **Unified Alert Priority Ranking ($P \in [0, 100]$):** Sorts all subsystems into **CRITICAL** ($P \ge 70$), **WATCH** ($35 \le P < 70$), and **Nominal** ($P < 35$) tiers in a ranked pit sidebar.
@@ -30,7 +30,7 @@ Publish the following topics under your configured `ntRoot` (default `/Shinigami
 | **Battery** | `/Shinigami/battery/name` | `String` | Canonical battery pack ID (e.g., `Bat-1`) |
 | **Battery** | `/Shinigami/battery/voltage` | `Double` | Main bus voltage $V_{\text{bus}}$ (Volts) |
 | **Battery** | `/Shinigami/battery/current` | `Double` | Total PDH/PDP current draw $I_{\text{total}}$ (Amps) |
-| **CAN Buses** | `/Shinigami/canbus/<bus>/utilization` | `Double` | Bus utilization ($\%$) |
+| **CAN Buses** | `/Shinigami/canbus/<bus>/utilization` | `Double` | Bus utilization (%) |
 
 ### Nurikabe Companion (`BatterySelector.kt`)
 Drop `BatterySelector.kt` into your robot project to publish the active battery pack name pre-match and persist selections across robot code restarts:
