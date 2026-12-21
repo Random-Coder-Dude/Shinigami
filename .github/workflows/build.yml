@@ -21,11 +21,9 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 9.9.4
 
       - name: Build Windows distribution
-        run: gradle installDist -PtargetOs=windows --no-daemon
+        run: gradle installDist -PtargetOs=windows
 
       - name: Package Standard and Debug Shinigami.exe via jpackage
         shell: pwsh
@@ -48,17 +46,12 @@ jobs:
           # 2. Debug build (opens console window for stdout/stderr logs)
           & jpackage @commonArgs --win-console --dest build/dist/debug
 
-      - name: Copy WPILib DLLs, config, and logs folder into both builds
+      - name: Copy WPILib DLLs into both builds
         shell: pwsh
         run: |
           foreach ($variant in @("standard", "debug")) {
-            $appDir = "build/dist/$variant/Shinigami"
-            Copy-Item build/natives/*.dll "$appDir/"
-            Copy-Item build/natives/*.dll "$appDir/app/"
-            New-Item -ItemType Directory -Force -Path "$appDir/logs" | Out-Null
-            if (Test-Path "shinigami.json") {
-              Copy-Item "shinigami.json" "$appDir/"
-            }
+            Copy-Item build/natives/*.dll "build/dist/$variant/Shinigami/"
+            Copy-Item build/natives/*.dll "build/dist/$variant/Shinigami/app/"
           }
 
       - name: Upload Standard Shinigami-Windows artifact
