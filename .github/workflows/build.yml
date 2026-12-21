@@ -1,0 +1,74 @@
+name: Build Standalone Windows EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.9.4
+
+      - name: Build Windows distribution
+        run: gradle installDist -PtargetOs=windows --no-daemon
+
+      - name: Package Standard and Debug Shinigami.exe via jpackage
+        shell: pwsh
+        run: |
+          $mainJar = (Get-ChildItem build/install/Shinigami/lib/Shinigami-*.jar | Select-Object -First 1).Name
+          $commonArgs = @(
+            "--type", "app-image",
+            "--name", "Shinigami",
+            "--input", "build/install/Shinigami/lib",
+            "--main-jar", $mainJar,
+            "--main-class", "Shinigami.MainKt",
+            "--add-modules", "java.desktop,java.prefs,java.logging,java.xml,java.naming,java.sql,jdk.compiler,jdk.unsupported",
+            "--java-options", '-Djava.library.path=$APPDIR',
+            "--java-options", "-Dskiko.renderApi=OPENGL"
+          )
+
+          # 1. Standard build (clean GUI, no console window)
+          & jpackage @commonArgs --dest build/dist/standard
+
+          # 2. Debug build (opens console window for stdout/stderr logs)
+          & jpackage @commonArgs --win-console --dest build/dist/debug
+
+      - name: Copy WPILib DLLs, config, and logs folder into both builds
+        shell: pwsh
+        run: |
+          foreach ($variant in @("standard", "debug")) {
+            $appDir = "build/dist/$variant/Shinigami"
+            Copy-Item build/natives/*.dll "$appDir/"
+            Copy-Item build/natives/*.dll "$appDir/app/"
+            New-Item -ItemType Directory -Force -Path "$appDir/logs" | Out-Null
+            if (Test-Path "shinigami.json") {
+              Copy-Item "shinigami.json" "$appDir/"
+            }
+          }
+
+      - name: Upload Standard Shinigami-Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shinigami-Windows
+          path: build/dist/standard/Shinigami
+
+      - name: Upload Debug Shinigami-Windows-Debug artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shinigami-Windows-Debug
+          path: build/dist/debug/Shinigami
