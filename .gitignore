@@ -1,7 +1,12 @@
 # Gradle & build artifacts
 .gradle/
+.kotlin/
 build/
 !gradle/wrapper/gradle-wrapper.jar
+
+# Telemetry & mock logs
+logs/
+*.wpilog
 
 # Python virtual environment & WPILib runtime files
 .venv/
@@ -14,6 +19,7 @@ user-board/
 modules/
 *.json
 !sample-board.json
+!shinigami.json
 
 # Editor & OS files
 nvim.log

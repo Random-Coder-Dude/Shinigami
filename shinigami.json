@@ -1,0 +1,27 @@
+{
+    "title": "Shinigami — 2026 Comp Health",
+    "logsDir": "./logs",
+    "ntRoot": "/Shinigami",
+    "includeNonFmsLogs": false,
+    "motors": [
+        "FL_Drive",
+        "FR_Drive",
+        "BL_Drive",
+        "BR_Drive",
+        "Elevator_Main"
+    ],
+    "batteries": [
+        "Bat-1",
+        "Bat-2",
+        "Bat-3",
+        "Bat-4",
+        "Bat-5"
+    ],
+    "canBuses": [
+        "rio",
+        "can0",
+        "can1",
+        "can2",
+        "can3"
+    ]
+}
